@@ -289,7 +289,7 @@ export default function Home() {
                   </span>
                 </div>
               </div>
-              <div style={{ marginTop: 28, display: 'flex', flexWrap: 'wrap', gap: 14, alignItems: 'center' }}>
+              <div className="intro-actions">
                 <ButtonLink to="/locations">Explore Works &amp; Outlets</ButtonLink>
                 <WhatsAppButton
                   variant="outline"

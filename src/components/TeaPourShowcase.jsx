@@ -65,12 +65,22 @@ export default function TeaPourShowcase() {
   const [activeBeat, setActiveBeat] = useState(0)
   const [outletCam, setOutletCam] = useState(false)
   const [isVisible, setIsVisible] = useState(false)
+  const [isMobile, setIsMobile] = useState(() =>
+    typeof window !== 'undefined' ? window.matchMedia('(max-width: 900px)').matches : false
+  )
   const [isManualMode, setIsManualMode] = useState(false)
   const manualAnimRef = useRef(null)
 
+  useEffect(() => {
+    const mq = window.matchMedia('(max-width: 900px)')
+    const onChange = (e) => setIsMobile(e.matches)
+    mq.addEventListener('change', onChange)
+    return () => mq.removeEventListener('change', onChange)
+  }, [])
+
   const { scrollYProgress } = useScroll({
     target: containerRef,
-    offset: ['start start', 'end end'],
+    offset: isMobile ? ['start 0.82', 'end 0.28'] : ['start start', 'end end'],
   })
 
   const combinedProgress = useMotionValue(0)
