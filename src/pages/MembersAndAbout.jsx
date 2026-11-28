@@ -16,8 +16,8 @@ export default function MembersAndAbout() {
           </>
         }
         description="Meet the specialists guiding outlet selection, pure palm jaggery sourcing, fabrication, and ongoing member support."
-        image="https://images.pexels.com/photos/10389156/pexels-photo-10389156.jpeg?auto=compress&dpr=1&h=1200&w=1600"
-        imageAlt="Master tea pourer preparing authentic Majin Chai"
+        image="https://images.pexels.com/photos/11833310/pexels-photo-11833310.jpeg?auto=compress&cs=tinysrgb&w=1400"
+        imageAlt="Warm creamy spiced chai with cinnamon stick in clean artisan stoneware cup"
       />
 
       <section className="section">

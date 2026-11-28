@@ -1572,7 +1572,7 @@ img { max-width: 100%; display: block; }
   border: 1.5px solid rgba(227, 168, 75, 0.4);
   box-shadow: var(--shadow);
 }
-.page-intro-media img { width: 100%; height: 100%; object-fit: cover; }
+.page-intro-media img { width: 100%; height: 100%; object-fit: cover; object-position: center 62%; }
 
 /* Forms & Cart */
 .form-card {

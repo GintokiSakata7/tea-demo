@@ -160,7 +160,7 @@ export const MENU_PRODUCTS = [
     unit: 'wholesale crate',
     tag: 'B2B Supply',
     image:
-      'https://images.pexels.com/photos/10389156/pexels-photo-10389156.jpeg?auto=compress&dpr=1&h=1200&w=1600',
+      'https://images.pexels.com/photos/19177909/pexels-photo-19177909/free-photo-of-choice-of-brewed-fruit-teas.jpeg?auto=compress&cs=tinysrgb&w=1200',
     description:
       'Batch-tested palm jaggery blocks & granules supplied exclusively to active Majin Tea outlets for consistent year-round sweetness.',
   },
@@ -284,7 +284,7 @@ export const COMPLETED_WORKS = [
     title: 'Live Pour & Calibration Training',
     note: 'Every partner team trains on jaggery tempering, filter decoction, and spotless counter hygiene.',
     image:
-      'https://images.pexels.com/photos/10389156/pexels-photo-10389156.jpeg?auto=compress&dpr=1&h=1200&w=1600',
+      'https://images.pexels.com/photos/36101268/pexels-photo-36101268/free-photo-of-close-up-of-tea-being-poured-into-glass.jpeg?auto=compress&dpr=1&h=1200&w=1000',
   },
 ]
 
