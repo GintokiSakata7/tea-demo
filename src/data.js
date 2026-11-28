@@ -52,7 +52,7 @@ export const MENU_PRODUCTS = [
     unit: 'cup (retail menu)',
     tag: 'High Margin',
     image:
-      'https://images.pexels.com/photos/20270270/pexels-photo-20270270.jpeg?auto=compress&dpr=1&h=1200&w=1000',
+      'https://assets.mixkit.co/active_storage/video_items/100253/1722543131/100253-video-thumb-720-0.jpg',
     description:
       'Infused with green cardamom, saffron threads, crushed ginger, and pure palm jaggery — balanced using our standardized Majin spice premix.',
   },
@@ -260,7 +260,7 @@ export const COMPLETED_WORKS = [
     title: 'Backlit Heritage Street Facade',
     note: 'High-visibility dark-roast & amber illuminated main board paired with fresh kulhad & brass presentation.',
     image:
-      'https://images.pexels.com/photos/20270270/pexels-photo-20270270.jpeg?auto=compress&dpr=1&h=1500&w=1100',
+      'https://images.pexels.com/photos/31141291/pexels-photo-31141291/free-photo-of-classic-indian-chai-on-wooden-table.jpeg?auto=compress&cs=tinysrgb&w=1200',
   },
   {
     id: 'work-counter',
@@ -268,7 +268,7 @@ export const COMPLETED_WORKS = [
     title: 'Hygienic Brew & Pour Station',
     note: 'Ergonomic steel and warm-wood service station built to serve 400+ cups daily with consistent pouring SOPs.',
     image:
-      'https://images.pexels.com/photos/36101268/pexels-photo-36101268/free-photo-of-close-up-of-tea-being-poured-into-glass.jpeg?auto=compress&dpr=1&h=1400&w=1100',
+      'https://cdn.coverr.co/videos/coverr-making-chai-tea-in-india-8095/thumbnail?width=1200',
   },
   {
     id: 'work-interior',

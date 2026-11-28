@@ -5,7 +5,6 @@ import {
   DISPLAY_PHONE,
   FRANCHISE_DILIGENCE_CHECKLIST,
   FRANCHISE_TIERS,
-  HERO_IMAGE,
   LAUNCH_TIMELINE,
   WORKS_SERVICES,
 } from '../data'
@@ -108,7 +107,11 @@ export default function Franchise() {
           <div className="checklist-grid">
             <Reveal>
               <div className="checklist-photo-card">
-                <img src={HERO_IMAGE} alt="Traditional brass kettle and Thati Bellam tea cup" loading="lazy" />
+                <img
+                  src="https://assets.mixkit.co/videos/22268/22268-thumb-720-0.jpg"
+                  alt="Spiced botanical tea and warm palm jaggery teapot"
+                  loading="lazy"
+                />
                 <span className="checklist-photo-tag">BEFORE YOU INVEST · WRITTEN CLARITY</span>
               </div>
             </Reveal>

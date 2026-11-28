@@ -5,32 +5,33 @@ import { useStore } from '../store'
 import { Eyebrow } from './UI'
 import WebGLSmokeCanvas, { SpiceEmberCanvas } from './WebGLSmokeCanvas'
 
+// Distinct clips strictly separate from Hero video (Mixkit 9369)
 const POUR_BEATS = [
   {
     id: 0,
-    short: '01 · Jaggery Melt',
+    short: '01 · Decoction Craft',
     progress: 0.14,
-    temp: '89°C',
-    tag: 'Stage 01 · Purity',
-    title: 'Pure Thati Bellam, zero white sugar.',
-    desc: 'Slow-melted palm jaggery infuses mineral-rich warmth and natural caramel depth before tea ever meets the glass.',
-    proof: '100% Farm-Sourced Palm Jaggery',
-    videoUrl: 'https://assets.mixkit.co/videos/9267/9267-720.mp4',
-    posterUrl: 'https://assets.mixkit.co/videos/9267/9267-thumb-720-0.jpg',
-    caption: 'Slow-dissolving palm jaggery caramel infusion',
+    temp: '92°C',
+    tag: 'Stage 01 · Extraction',
+    title: 'Calibrated brass-kettle infusion.',
+    desc: 'Slow-steeped Assam CTC leaves, crushed ginger, and palm jaggery build deep amber crema and body without chef guesswork.',
+    proof: 'Zero Chef Dependency · Standardized SOP',
+    videoUrl: 'https://assets.mixkit.co/videos/816/816-720.mp4',
+    posterUrl: 'https://assets.mixkit.co/videos/816/816-thumb-720-0.jpg',
+    caption: 'Rich decoction extraction & caramel crema',
   },
   {
     id: 1,
-    short: '02 · Golden Pour',
+    short: '02 · Bellam Swirl',
     progress: 0.55,
-    temp: '94°C',
-    tag: 'Stage 02 · Craft',
-    title: 'Calibrated brass-kettle infusion.',
-    desc: 'Assam CTC leaves, crushed ginger, and green cardamom simmer to a precise strength — identical across every Majin outlet without chef guesswork.',
-    proof: 'Zero Chef Dependency · Standardized SOP',
-    videoUrl: 'https://assets.mixkit.co/videos/9369/9369-720.mp4',
-    posterUrl: 'https://assets.mixkit.co/videos/9369/9369-thumb-720-0.jpg',
-    caption: 'Precision golden pour with zero flavour drift',
+    temp: '89°C',
+    tag: 'Stage 02 · Purity',
+    title: 'Pure Thati Bellam, zero white sugar.',
+    desc: 'Golden caramel-toned palm jaggery brew swirls into warm glass with natural minerals and smooth sweetness.',
+    proof: '100% Farm-Sourced Palm Jaggery',
+    videoUrl: 'https://assets.mixkit.co/videos/9267/9267-720.mp4',
+    posterUrl: 'https://assets.mixkit.co/videos/9267/9267-thumb-720-0.jpg',
+    caption: 'Mineral-rich palm jaggery swirl in crystal glass',
   },
   {
     id: 2,
@@ -38,14 +39,12 @@ const POUR_BEATS = [
     progress: 0.92,
     temp: '86°C',
     tag: 'Stage 03 · Trust',
-    title: 'Aromatic finish customers return for.',
-    desc: 'Velvety froth and hot spice steam turn morning walkers and office commuters into twice-a-day regulars — driving reliable daily cup volume.',
+    title: 'Steaming counter pour customers return for.',
+    desc: 'Authentic frothy chai poured fast across busy Indian mornings — turning walk-ins into daily twice-a-day regulars.',
     proof: 'Built for High Daily Repeat Footfall',
     videoUrl: 'https://cdn.coverr.co/videos/coverr-pouring-chai-tea-into-cups-4442/720p.mp4',
     posterUrl: 'https://cdn.coverr.co/videos/coverr-pouring-chai-tea-into-cups-4442/thumbnail?width=720',
-    studioFallbackUrl: 'https://assets.mixkit.co/videos/9369/9369-720.mp4',
-    studioFallbackPoster: 'https://assets.mixkit.co/videos/9369/9369-thumb-720-0.jpg',
-    caption: 'Authentic outlet chai served steaming hot',
+    caption: 'Authentic outlet chai poured hot into cutting glasses',
   },
 ]
 
@@ -65,6 +64,7 @@ export default function TeaPourShowcase() {
 
   const [activeBeat, setActiveBeat] = useState(0)
   const [outletCam, setOutletCam] = useState(false)
+  const [isVisible, setIsVisible] = useState(false)
   const [isManualMode, setIsManualMode] = useState(false)
   const manualAnimRef = useRef(null)
 
@@ -80,9 +80,8 @@ export default function TeaPourShowcase() {
     restDelta: 0.001,
   })
 
-  // Pure GPU-compositor transforms — zero React re-renders per scroll frame
-  const cameraScale = useTransform(smoothProgress, [0, 1], [1.01, 1.075])
-  const glowOpacity = useTransform(smoothProgress, [0, 0.5, 1], [0.42, 0.88, 0.62])
+  const cameraScale = useTransform(smoothProgress, [0, 1], [1.01, 1.07])
+  const glowOpacity = useTransform(smoothProgress, [0, 0.5, 1], [0.4, 0.85, 0.6])
   const progressBarScaleX = useTransform(smoothProgress, [0, 1], [0.08, 1])
 
   useMotionValueEvent(scrollYProgress, 'change', (latest) => {
@@ -93,10 +92,10 @@ export default function TeaPourShowcase() {
 
   useMotionValueEvent(smoothProgress, 'change', (latest) => {
     const p = clamp01(latest)
-    const delta = (p - lastProgressRef.current) * 42
+    const delta = (p - lastProgressRef.current) * 40
     lastProgressRef.current = p
-    scrollBoostRef.current = Math.max(-1.4, Math.min(1.4, delta))
-    smokeIntensityRef.current = 0.45 + p * 0.72
+    scrollBoostRef.current = Math.max(-1.3, Math.min(1.3, delta))
+    smokeIntensityRef.current = 0.45 + p * 0.7
 
     const pct = Math.round(12 + p * 88)
     if (pctLabelRef.current) {
@@ -113,7 +112,19 @@ export default function TeaPourShowcase() {
     setActiveBeat((prev) => (prev === nextBeat ? prev : nextBeat))
   })
 
-  // Smoothly decay scroll velocity wind when scrolling pauses
+  // Track section visibility so only active clip decodes while section is in viewport
+  useEffect(() => {
+    const el = containerRef.current
+    if (!el) return undefined
+    const io = new IntersectionObserver(
+      ([entry]) => setIsVisible(Boolean(entry?.isIntersecting)),
+      { rootMargin: '180px 0px', threshold: 0.01 }
+    )
+    io.observe(el)
+    return () => io.disconnect()
+  }, [])
+
+  // Decay scroll velocity smoothly when user stops scrolling
   useEffect(() => {
     let raf = 0
     const decay = () => {
@@ -124,15 +135,20 @@ export default function TeaPourShowcase() {
     return () => cancelAnimationFrame(raf)
   }, [])
 
-  // Ensure whichever clip is currently visible is playing smoothly without resetting mid-scroll
+  const displayedIndex = outletCam ? 2 : activeBeat
+
+  // Play ONLY the active stage video when visible; pause all others to avoid overloading browser decoders
   useEffect(() => {
-    const idx = outletCam ? 2 : activeBeat
-    const vid = videoRefs.current[idx]
-    if (vid && vid.paused) {
-      const p = vid.play()
-      if (p && typeof p.catch === 'function') p.catch(() => {})
-    }
-  }, [activeBeat, outletCam])
+    videoRefs.current.forEach((vid, idx) => {
+      if (!vid) return
+      if (isVisible && idx === displayedIndex) {
+        const p = vid.play()
+        if (p && typeof p.catch === 'function') p.catch(() => {})
+      } else if (!vid.paused) {
+        vid.pause()
+      }
+    })
+  }, [displayedIndex, isVisible])
 
   const animateToProgress = (targetProgress, duration = 1.0) => {
     manualAnimRef.current?.stop()
@@ -168,7 +184,6 @@ export default function TeaPourShowcase() {
     })
   }
 
-  const displayedIndex = outletCam ? 2 : activeBeat
   const currentBeat = POUR_BEATS[displayedIndex]
 
   return (
@@ -288,11 +303,7 @@ export default function TeaPourShowcase() {
               aria-hidden="true"
             />
 
-            {/* Persistent mounted videos — instant zero-flicker GPU opacity dissolve */}
-            <motion.div
-              className="pour-video-viewport"
-              style={{ scale: cameraScale }}
-            >
+            <motion.div className="pour-video-viewport" style={{ scale: cameraScale }}>
               {POUR_BEATS.map((beat, idx) => (
                 <video
                   key={beat.id}
@@ -304,18 +315,17 @@ export default function TeaPourShowcase() {
                   }`}
                   src={beat.videoUrl}
                   poster={beat.posterUrl}
-                  autoPlay
                   loop
                   muted
                   playsInline
-                  preload="auto"
+                  preload={idx === 0 ? 'auto' : 'metadata'}
                   aria-label={beat.caption}
                 />
               ))}
             </motion.div>
 
             <div className="pour-vignette-mask" aria-hidden="true" />
-            <SpiceEmberCanvas scrollBoostRef={scrollBoostRef} count={18} />
+            <SpiceEmberCanvas scrollBoostRef={scrollBoostRef} count={14} />
             <WebGLSmokeCanvas
               className="pour-webgl-smoke"
               intensityRef={smokeIntensityRef}
@@ -332,7 +342,7 @@ export default function TeaPourShowcase() {
                 type="button"
                 className={`pour-cam-switch ${outletCam ? 'is-outlet' : ''}`}
                 onClick={() => setOutletCam((prev) => !prev)}
-                title="Switch between Studio Pour and Real Indian Outlet Chai Pour"
+                title="Switch between Brew Craft Stages and Real Indian Outlet Chai Pour"
               >
                 <Camera size={13} />
                 <span>{outletCam ? 'Back to Stage' : 'Outlet Chai Cam'}</span>

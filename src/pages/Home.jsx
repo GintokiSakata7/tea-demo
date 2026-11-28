@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { motion, useScroll, useTransform } from 'framer-motion'
 import {
@@ -41,12 +41,32 @@ export default function Home() {
   const [activeCategory, setActiveCategory] = useState('All')
   const [cityQuery, setCityQuery] = useState('')
   const heroRef = useRef(null)
+  const heroVideoRef = useRef(null)
   const { scrollYProgress: heroScroll } = useScroll({
     target: heroRef,
     offset: ['start start', 'end start'],
   })
   const heroImgScale = useTransform(heroScroll, [0, 1], [1.01, 1.09])
   const heroImgY = useTransform(heroScroll, [0, 1], [0, 28])
+
+  useEffect(() => {
+    const heroEl = heroRef.current
+    const vid = heroVideoRef.current
+    if (!heroEl || !vid) return undefined
+    const io = new IntersectionObserver(
+      ([entry]) => {
+        if (entry?.isIntersecting) {
+          const p = vid.play()
+          if (p && typeof p.catch === 'function') p.catch(() => {})
+        } else if (!vid.paused) {
+          vid.pause()
+        }
+      },
+      { threshold: 0.05 }
+    )
+    io.observe(heroEl)
+    return () => io.disconnect()
+  }, [])
 
   const visibleProducts =
     activeCategory === 'All'
@@ -122,6 +142,7 @@ export default function Home() {
                 style={{ scale: heroImgScale, y: heroImgY }}
               >
                 <video
+                  ref={heroVideoRef}
                   src="https://assets.mixkit.co/videos/9369/9369-720.mp4"
                   poster={HERO_IMAGE}
                   autoPlay
@@ -133,7 +154,7 @@ export default function Home() {
                 />
               </motion.div>
               <div className="hero-image-shade" />
-              <SpiceEmberCanvas count={16} />
+              <SpiceEmberCanvas count={12} />
               <SteamOverlay top="10%" left="50%" width={260} height={240} intensity={1.05} />
               <div className="hero-sign-tag">
                 <motion.span

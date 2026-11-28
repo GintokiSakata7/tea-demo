@@ -18,7 +18,6 @@ const VERTEX_SHADER = `
   }
 `
 
-// Analytic 2D FBM procedural smoke — zero external texture fetches required
 const FRAGMENT_SHADER = `
   precision mediump float;
   varying vec2 vUv;
@@ -79,13 +78,13 @@ const FRAGMENT_SHADER = `
   }
 `
 
-function initCanvas2DFallback(canvas, getIntensity, windRef) {
+function initCanvas2DFallback(canvas, getIntensity, windRef, inViewRef) {
   const ctx = canvas.getContext('2d')
   if (!ctx) return () => {}
 
-  const puffs = Array.from({ length: 18 }, (_, i) => ({
+  const puffs = Array.from({ length: 16 }, (_, i) => ({
     x: 0.35 + ((i * 0.17) % 0.3),
-    y: 0.85 - (i / 18) * 0.85,
+    y: 0.85 - (i / 16) * 0.85,
     r: 22 + (i % 5) * 10,
     vy: 0.0022 + (i % 4) * 0.0006,
     phase: i * 1.3,
@@ -94,33 +93,35 @@ function initCanvas2DFallback(canvas, getIntensity, windRef) {
   let raf = 0
   let t = 0
   const draw = () => {
-    const w = canvas.width
-    const h = canvas.height
-    ctx.clearRect(0, 0, w, h)
-    t += 0.016
-    const inten = Math.max(0.15, getIntensity())
-    const wind = windRef.current
+    if (inViewRef.current) {
+      const w = canvas.width
+      const h = canvas.height
+      ctx.clearRect(0, 0, w, h)
+      t += 0.016
+      const inten = Math.max(0.15, getIntensity())
+      const wind = windRef.current
 
-    for (const p of puffs) {
-      p.y -= p.vy * (0.85 + inten * 0.3)
-      if (p.y < -0.15) {
-        p.y = 0.92
-        p.x = 0.38 + Math.random() * 0.24
+      for (const p of puffs) {
+        p.y -= p.vy * (0.85 + inten * 0.3)
+        if (p.y < -0.15) {
+          p.y = 0.92
+          p.x = 0.38 + Math.random() * 0.24
+        }
+        const prog = 1 - Math.max(0, Math.min(1, p.y))
+        const px = (p.x + Math.sin(t * 1.2 + p.phase + prog * 3) * 0.055 + wind * prog * 0.08) * w
+        const py = p.y * h
+        const rad = p.r * (0.8 + prog * 1.15)
+        const alpha = Math.sin(prog * Math.PI) * 0.24 * inten
+
+        const grad = ctx.createRadialGradient(px, py, rad * 0.1, px, py, rad)
+        grad.addColorStop(0, `rgba(255, 238, 206, ${alpha.toFixed(3)})`)
+        grad.addColorStop(0.55, `rgba(247, 218, 170, ${(alpha * 0.45).toFixed(3)})`)
+        grad.addColorStop(1, 'rgba(247, 218, 170, 0)')
+        ctx.fillStyle = grad
+        ctx.beginPath()
+        ctx.arc(px, py, rad, 0, Math.PI * 2)
+        ctx.fill()
       }
-      const prog = 1 - Math.max(0, Math.min(1, p.y))
-      const px = (p.x + Math.sin(t * 1.2 + p.phase + prog * 3) * 0.055 + wind * prog * 0.08) * w
-      const py = p.y * h
-      const rad = p.r * (0.8 + prog * 1.15)
-      const alpha = Math.sin(prog * Math.PI) * 0.24 * inten
-
-      const grad = ctx.createRadialGradient(px, py, rad * 0.1, px, py, rad)
-      grad.addColorStop(0, `rgba(255, 238, 206, ${alpha.toFixed(3)})`)
-      grad.addColorStop(0.55, `rgba(247, 218, 170, ${(alpha * 0.45).toFixed(3)})`)
-      grad.addColorStop(1, 'rgba(247, 218, 170, 0)')
-      ctx.fillStyle = grad
-      ctx.beginPath()
-      ctx.arc(px, py, rad, 0, Math.PI * 2)
-      ctx.fill()
     }
     raf = requestAnimationFrame(draw)
   }
@@ -128,7 +129,7 @@ function initCanvas2DFallback(canvas, getIntensity, windRef) {
   return () => cancelAnimationFrame(raf)
 }
 
-export function SpiceEmberCanvas({ scrollBoostRef = null, count = 20 }) {
+export function SpiceEmberCanvas({ scrollBoostRef = null, count = 16 }) {
   const canvasRef = useRef(null)
 
   useEffect(() => {
@@ -138,14 +139,15 @@ export function SpiceEmberCanvas({ scrollBoostRef = null, count = 20 }) {
     if (!ctx) return undefined
 
     const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    const inViewRef = { current: true }
     const embers = Array.from({ length: count }, (_, i) => ({
       x: 0.12 + ((i * 0.37) % 0.76),
       y: (i * 0.19) % 1,
-      r: 0.65 + (i % 3) * 0.38,
+      r: 0.65 + (i % 3) * 0.35,
       speedY: 0.00055 + (i % 5) * 0.0002,
       drift: 0.00025 * (i % 2 === 0 ? 1 : -1),
       phase: i * 0.85,
-      alpha: 0.22 + (i % 3) * 0.14,
+      alpha: 0.2 + (i % 3) * 0.14,
     }))
 
     const resize = () => {
@@ -158,35 +160,45 @@ export function SpiceEmberCanvas({ scrollBoostRef = null, count = 20 }) {
     const ro = new ResizeObserver(resize)
     if (canvas.parentElement) ro.observe(canvas.parentElement)
 
+    const io = new IntersectionObserver(
+      ([entry]) => {
+        inViewRef.current = Boolean(entry?.isIntersecting)
+      },
+      { threshold: 0.05 }
+    )
+    io.observe(canvas)
+
     let raf = 0
     let t = 0
     const render = () => {
-      const w = canvas.width
-      const h = canvas.height
-      ctx.clearRect(0, 0, w, h)
-      t += 0.018
-      const boost = Math.abs(scrollBoostRef?.current || 0)
+      if (inViewRef.current || reducedMotion) {
+        const w = canvas.width
+        const h = canvas.height
+        ctx.clearRect(0, 0, w, h)
+        t += 0.018
+        const boost = Math.abs(scrollBoostRef?.current || 0)
 
-      for (const e of embers) {
-        if (!reducedMotion) {
-          e.y -= e.speedY * (1 + boost * 1.8)
-          e.x += Math.sin(t + e.phase) * 0.00032 + e.drift * (1 + boost * 0.8)
-          if (e.y < -0.05) {
-            e.y = 1.04
-            e.x = 0.14 + Math.random() * 0.72
+        for (const e of embers) {
+          if (!reducedMotion) {
+            e.y -= e.speedY * (1 + boost * 1.8)
+            e.x += Math.sin(t + e.phase) * 0.00032 + e.drift * (1 + boost * 0.8)
+            if (e.y < -0.05) {
+              e.y = 1.04
+              e.x = 0.14 + Math.random() * 0.72
+            }
+            if (e.x < 0 || e.x > 1) e.x = 0.5
           }
-          if (e.x < 0 || e.x > 1) e.x = 0.5
+          const px = e.x * w
+          const py = e.y * h
+          const glow = ctx.createRadialGradient(px, py, 0, px, py, e.r * 3)
+          glow.addColorStop(0, `rgba(255, 232, 178, ${e.alpha})`)
+          glow.addColorStop(0.55, `rgba(227, 168, 75, ${(e.alpha * 0.35).toFixed(2)})`)
+          glow.addColorStop(1, 'rgba(227, 168, 75, 0)')
+          ctx.fillStyle = glow
+          ctx.beginPath()
+          ctx.arc(px, py, e.r * 3, 0, Math.PI * 2)
+          ctx.fill()
         }
-        const px = e.x * w
-        const py = e.y * h
-        const glow = ctx.createRadialGradient(px, py, 0, px, py, e.r * 3)
-        glow.addColorStop(0, `rgba(255, 232, 178, ${e.alpha})`)
-        glow.addColorStop(0.55, `rgba(227, 168, 75, ${(e.alpha * 0.35).toFixed(2)})`)
-        glow.addColorStop(1, 'rgba(227, 168, 75, 0)')
-        ctx.fillStyle = glow
-        ctx.beginPath()
-        ctx.arc(px, py, e.r * 3, 0, Math.PI * 2)
-        ctx.fill()
       }
 
       if (!reducedMotion) {
@@ -198,6 +210,7 @@ export function SpiceEmberCanvas({ scrollBoostRef = null, count = 20 }) {
     return () => {
       cancelAnimationFrame(raf)
       ro.disconnect()
+      io.disconnect()
     }
   }, [count, scrollBoostRef])
 
@@ -228,6 +241,15 @@ export default function WebGLSmokeCanvas({
 
     const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
     const getTargetIntensity = () => (intensityRef ? intensityRef.current : localIntensityRef.current)
+    const inViewRef = { current: true }
+
+    const io = new IntersectionObserver(
+      ([entry]) => {
+        inViewRef.current = Boolean(entry?.isIntersecting)
+      },
+      { threshold: 0.05 }
+    )
+    io.observe(wrap)
 
     const setSize = () => {
       const rect = wrap.getBoundingClientRect()
@@ -250,10 +272,10 @@ export default function WebGLSmokeCanvas({
       renderer = new WebGLRenderer({
         canvas,
         alpha: true,
-        antialias: true,
+        antialias: false,
         powerPreference: 'low-power',
       })
-      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2))
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5))
       renderer.setSize(initW, initH, false)
 
       const scene = new Scene()
@@ -294,13 +316,15 @@ export default function WebGLSmokeCanvas({
       } else {
         const clock = new Clock()
         const animateFrame = () => {
-          const dt = clock.getDelta()
-          const targetWind = scrollBoostRef?.current || 0
-          windRef.current += (targetWind - windRef.current) * 0.08
-          uniforms.uTime.value += dt * (1 + Math.abs(windRef.current) * 0.55)
-          uniforms.uIntensity.value += (getTargetIntensity() - uniforms.uIntensity.value) * 0.08
-          uniforms.uWind.value = windRef.current
-          renderer.render(scene, camera)
+          const dt = Math.min(clock.getDelta(), 0.05)
+          if (inViewRef.current) {
+            const targetWind = scrollBoostRef?.current || 0
+            windRef.current += (targetWind - windRef.current) * 0.08
+            uniforms.uTime.value += dt * (1 + Math.abs(windRef.current) * 0.55)
+            uniforms.uIntensity.value += (getTargetIntensity() - uniforms.uIntensity.value) * 0.08
+            uniforms.uWind.value = windRef.current
+            renderer.render(scene, camera)
+          }
           rafId = requestAnimationFrame(animateFrame)
         }
         rafId = requestAnimationFrame(animateFrame)
@@ -312,11 +336,12 @@ export default function WebGLSmokeCanvas({
       }
     } catch {
       if (!reducedMotion) {
-        cleanup = initCanvas2DFallback(canvas, getTargetIntensity, windRef)
+        cleanup = initCanvas2DFallback(canvas, getTargetIntensity, windRef, inViewRef)
       }
     }
 
     return () => {
+      io.disconnect()
       cleanup?.()
       geometry?.dispose()
       material?.dispose()
