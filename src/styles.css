@@ -446,6 +446,8 @@ img { max-width: 100%; display: block; }
   line-height: 1.15;
 }
 .hero-trust-pill span { font-size: 11px; color: var(--muted); }
+.hero-mobile-menu-link { display: none; }
+.desktop-only-inline { display: inline; }
 
 /* Hero Visual with Live Rising Steam & Spice Glow */
 .hero-visual { position: relative; }
@@ -1746,7 +1748,7 @@ img { max-width: 100%; display: block; }
     flex-direction: column;
     text-align: center;
     gap: 3px;
-    padding: 7px 4.5%;
+    padding: 6px 4.5%;
   }
   .announcement-right {
     white-space: normal;
@@ -1754,8 +1756,96 @@ img { max-width: 100%; display: block; }
     justify-content: center;
     gap: 6px;
   }
-  .home-hero { padding: 34px 5.5% 48px; gap: 28px; }
-  .hero-image-card { max-width: 520px; margin: 0 auto; width: 100%; }
+
+  /* Transform Hero into a rich full-bleed dark-roast cinema showcase on mobile & tablet */
+  .home-hero-band {
+    background: #140a05;
+    border-bottom: 1px solid rgba(227, 168, 75, 0.24);
+  }
+  .hero-ambient-ring { display: none; }
+  .home-hero {
+    display: flex;
+    flex-direction: column-reverse;
+    padding: 0 0 38px;
+    gap: 0;
+  }
+  .hero-visual {
+    width: 100%;
+    position: relative;
+  }
+  .hero-visual-aura { display: none; }
+  .hero-image-card {
+    max-width: 100%;
+    width: 100%;
+    aspect-ratio: 16 / 12.2;
+    min-height: 295px;
+    max-height: 420px;
+    border-radius: 0;
+    border: 0;
+    box-shadow: none;
+  }
+  .hero-video-wrap video { object-position: 50% 62%; }
+  .hero-image-shade {
+    background:
+      radial-gradient(ellipse at 50% 42%, transparent 38%, rgba(20, 10, 5, 0.6) 95%),
+      linear-gradient(180deg, rgba(20, 10, 5, 0.36) 0%, transparent 28%, rgba(20, 10, 5, 0.55) 68%, #140a05 100%);
+  }
+  .hero-bottom-badge { display: none; }
+  .hero-copy {
+    position: relative;
+    z-index: 8;
+    padding: 0 5.5%;
+    margin-top: -42px;
+    max-width: 680px;
+    margin-left: auto;
+    margin-right: auto;
+    width: 100%;
+  }
+  .hero-kicker {
+    background: rgba(227, 168, 75, 0.14);
+    border: 1px solid rgba(227, 168, 75, 0.35);
+    color: var(--gold-soft);
+    margin-bottom: 14px;
+  }
+  .hero-copy h1 { color: var(--cream); }
+  .hero-copy h1 em { color: var(--gold); }
+  .hero-copy > p { color: rgba(251, 244, 232, 0.8); max-width: 100%; }
+  .hero-copy .button-dark {
+    background: var(--cream);
+    color: var(--roast-deep);
+    border-color: var(--gold);
+  }
+  .hero-copy .button-dark:hover { background: var(--white); }
+  .hero-trust-pills {
+    border-top-color: rgba(227, 168, 75, 0.22);
+  }
+  .hero-trust-pill {
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid rgba(227, 168, 75, 0.24);
+  }
+  .hero-trust-pill strong { color: var(--gold); }
+  .hero-trust-pill span { color: rgba(251, 244, 232, 0.74); }
+  .hero-mobile-menu-link {
+    margin-top: 12px;
+    padding: 11px 14px;
+    border-radius: 14px;
+    background: rgba(255, 255, 255, 0.04);
+    border: 1px solid rgba(227, 168, 75, 0.28);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    font-size: 11.5px;
+    color: rgba(251, 244, 232, 0.82);
+  }
+  .hero-mobile-menu-link strong { color: var(--cream); }
+  .hero-mobile-menu-link em {
+    font-style: normal;
+    font-weight: 700;
+    color: var(--gold);
+    white-space: nowrap;
+  }
+
   .pour-section { height: auto; padding: 58px 5.5% 68px; }
   .pour-sticky { position: static; min-height: auto; padding: 0; gap: 26px; }
   .pour-visual-card { order: -1; max-width: 560px; width: 100%; margin: 0 auto; }
@@ -1774,57 +1864,62 @@ img { max-width: 100%; display: block; }
 
 @media (max-width: 680px) {
   .announcement > span:first-child { display: none; }
-  .nav-shell { height: 68px; padding: 0 4.5%; gap: 10px; }
-  .brand strong { font-size: 21px; }
-  .brand small { font-size: 7px; letter-spacing: 0.14em; margin-top: 3px; }
-  .tea-mark { width: 38px; height: 38px; }
+  .nav-shell { height: 64px; padding: 0 4.5%; gap: 10px; }
+  .brand strong { font-size: 20px; }
+  .brand small { font-size: 6.5px; letter-spacing: 0.14em; margin-top: 3px; }
+  .tea-mark { width: 36px; height: 36px; }
   .nav-cart { padding: 7px 10px; }
   .nav-cart span { display: none; }
   .nav-whatsapp { padding: 9px 11px; }
 
-  .home-hero { padding: 24px 4.5% 40px; gap: 22px; }
-  .hero-ambient-ring { display: none; }
-  .hero-kicker { font-size: 9.5px; padding: 5px 11px; margin-bottom: 14px; }
-  .hero-copy h1 { font-size: clamp(31px, 8.6vw, 40px); line-height: 1.09; margin-bottom: 14px; }
-  .hero-copy > p { font-size: 14.5px; line-height: 1.65; margin-bottom: 20px; }
-  .hero-actions { gap: 10px; margin-bottom: 20px; }
-  .hero-actions .button { width: 100%; min-height: 46px; }
-  .hero-trust-pills {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 8px;
-    padding-top: 16px;
+  .home-hero { padding: 0 0 32px; gap: 0; }
+  .hero-image-card {
+    aspect-ratio: 16 / 13.5;
+    min-height: 270px;
+    max-height: 350px;
   }
-  .hero-trust-pill { padding: 10px 8px; border-radius: 12px; text-align: center; }
-  .hero-trust-pill strong { font-size: 14px; }
-  .hero-trust-pill span { display: block; font-size: 9.5px; line-height: 1.3; margin-top: 2px; }
-
-  .hero-image-card { aspect-ratio: 4 / 3.9; border-radius: 22px; }
   .hero-sign-tag {
     top: 12px;
-    left: 12px;
+    left: 14px;
     max-width: calc(100% - 96px);
     padding: 6px 10px;
     font-size: 8.5px;
     letter-spacing: 0.08em;
     line-height: 1.25;
   }
-  .hero-stamp { width: 68px; height: 68px; top: 10px; right: 10px; }
-  .hero-stamp span { font-size: 6px; letter-spacing: 0.2em; }
-  .hero-stamp strong { font-size: 9px; margin: 2px 0; }
-  .hero-stamp i { font-size: 10px; }
-  .hero-bottom-badge {
-    left: 10px;
-    right: 10px;
-    bottom: 10px;
-    padding: 10px 12px;
-    border-radius: 14px;
-    flex-direction: row;
-    align-items: center;
-    justify-content: space-between;
+  .hero-stamp { width: 64px; height: 64px; top: 10px; right: 14px; }
+  .hero-stamp span { font-size: 6px; letter-spacing: 0.18em; }
+  .hero-stamp strong { font-size: 8.5px; margin: 2px 0; }
+  .hero-stamp i { font-size: 9px; }
+
+  .hero-copy { padding: 0 4.5%; margin-top: -36px; }
+  .hero-kicker { font-size: 9px; padding: 5px 10px; margin-bottom: 12px; }
+  .hero-copy h1 { font-size: clamp(30px, 8.4vw, 38px); line-height: 1.08; margin-bottom: 12px; }
+  .hero-copy > p { font-size: 13.5px; line-height: 1.6; margin-bottom: 18px; }
+  .desktop-only-inline { display: none; }
+  .hero-actions {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 10px;
+    margin-bottom: 18px;
   }
-  .hero-bottom-badge strong { font-size: 12px; line-height: 1.25; }
-  .hero-bottom-badge small { display: none; }
+  .hero-actions .button {
+    width: 100%;
+    min-height: 46px;
+    padding: 0 10px;
+    font-size: 10px;
+    letter-spacing: 0.04em;
+    gap: 6px;
+  }
+  .hero-trust-pills {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px;
+    padding-top: 14px;
+  }
+  .hero-trust-pill { padding: 10px 7px; border-radius: 12px; text-align: center; }
+  .hero-trust-pill strong { font-size: 14px; }
+  .hero-trust-pill span { display: block; font-size: 9px; line-height: 1.3; margin-top: 2px; }
+  .hero-mobile-menu-link { font-size: 11px; padding: 10px 12px; }
 
   .trust-inner {
     padding: 14px 4.5%;

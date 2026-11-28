@@ -103,12 +103,14 @@ export default function Home() {
               Start your own high-footfall <strong>Majin Tea</strong> parlour or kiosk with turnkey outlet branding, pure farm-sourced palm jaggery supply, calibrated recipes, and direct hand-holding from Day 1.
             </p>
             <div className="hero-actions">
-              <ButtonLink to="/franchise">Explore Franchise Plans</ButtonLink>
+              <ButtonLink to="/franchise">
+                <span className="desktop-only-inline">Explore </span>Franchise Plans
+              </ButtonLink>
               <WhatsAppButton
                 variant="leaf"
                 message="Hello Majin Tea, I am interested in starting a Bellam Tea franchise. Please share pricing & details."
               >
-                WhatsApp · {DISPLAY_PHONE}
+                WhatsApp<span className="desktop-only-inline"> · {DISPLAY_PHONE}</span>
               </WhatsAppButton>
             </div>
 
@@ -126,6 +128,13 @@ export default function Home() {
                 <span>Pure Thati Bellam &amp; Tea</span>
               </div>
             </div>
+
+            <Link to="/products" className="hero-mobile-menu-link">
+              <span>
+                <strong>4-Pillar Menu</strong> · Coffee · Tea · Health Milk · Shakes
+              </span>
+              <em>Pricing →</em>
+            </Link>
           </motion.div>
 
           <motion.div
