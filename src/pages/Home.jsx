@@ -33,6 +33,7 @@ import { useStore } from '../store'
 import RoiCalculator from '../components/RoiCalculator'
 import SteamOverlay from '../components/SteamOverlay'
 import TeaPourShowcase from '../components/TeaPourShowcase'
+import { SpiceEmberCanvas } from '../components/WebGLSmokeCanvas'
 import { ButtonLink, Eyebrow, ProductCard, Reveal, SectionHeading, WhatsAppButton } from '../components/UI'
 
 export default function Home() {
@@ -114,28 +115,33 @@ export default function Home() {
             transition={{ duration: 0.85, delay: 0.12, ease: [0.22, 1, 0.36, 1] }}
           >
             <div className="hero-visual-aura" aria-hidden="true" />
-            <div className="hero-image-card">
-              <motion.img
-                src={HERO_IMAGE}
-                alt="Brass kettle pouring steaming golden Thati Bellam tea into a traditional golden cup"
-                fetchPriority="high"
+            <div className="hero-image-card hero-cinema-card">
+              <div className="hero-amber-bloom" aria-hidden="true" />
+              <motion.div
+                className="hero-video-wrap"
                 style={{ scale: heroImgScale, y: heroImgY }}
-              />
+              >
+                <video
+                  src="https://assets.mixkit.co/videos/9369/9369-720.mp4"
+                  poster={HERO_IMAGE}
+                  autoPlay
+                  loop
+                  muted
+                  playsInline
+                  preload="auto"
+                  aria-label="Slow-motion golden Thati Bellam tea pouring into a crystal glass with rising steam"
+                />
+              </motion.div>
               <div className="hero-image-shade" />
-              <div className="hero-gold-sparks" aria-hidden="true">
-                <span className="spark-dot spark-dot-1" />
-                <span className="spark-dot spark-dot-2" />
-                <span className="spark-dot spark-dot-3" />
-                <span className="spark-dot spark-dot-4" />
-              </div>
-              <SteamOverlay top="20%" left="45%" width={240} height={240} intensity={1.1} />
+              <SpiceEmberCanvas count={16} />
+              <SteamOverlay top="10%" left="50%" width={260} height={240} intensity={1.05} />
               <div className="hero-sign-tag">
                 <motion.span
                   style={{ display: 'inline-flex' }}
                   animate={{ scale: [1, 1.25, 1] }}
                   transition={{ duration: 2.2, repeat: Infinity, ease: 'easeInOut' }}
                 >
-                  <Flame size={13} />
+                  <Flame size={13} color="#E3A84B" />
                 </motion.span>
                 Freshly Simmered · Palm Jaggery Sweetened
               </div>

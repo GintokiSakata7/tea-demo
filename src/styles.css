@@ -473,16 +473,36 @@ img { max-width: 100%; display: block; }
   box-shadow: var(--shadow-lg);
   aspect-ratio: 4 / 4.15;
 }
-.hero-image-card img {
+.hero-image-card img,
+.hero-video-wrap,
+.hero-video-wrap video {
   width: 100%;
   height: 100%;
   object-fit: cover;
-  filter: contrast(1.05) saturate(1.1);
+  filter: contrast(1.06) saturate(1.12);
+}
+.hero-video-wrap {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  will-change: transform;
+}
+.hero-amber-bloom {
+  position: absolute;
+  inset: -10%;
+  z-index: 2;
+  pointer-events: none;
+  background: radial-gradient(circle at 50% 56%, rgba(227, 168, 75, 0.34), rgba(198, 124, 40, 0.1) 48%, transparent 72%);
+  mix-blend-mode: screen;
 }
 .hero-image-shade {
   position: absolute;
   inset: 0;
-  background: linear-gradient(180deg, rgba(21, 11, 6, 0.08) 0%, rgba(21, 11, 6, 0.22) 52%, rgba(21, 11, 6, 0.86) 100%);
+  z-index: 2;
+  pointer-events: none;
+  background:
+    radial-gradient(ellipse at 50% 46%, transparent 44%, rgba(16, 8, 4, 0.72) 92%, rgba(13, 7, 4, 0.94) 100%),
+    linear-gradient(180deg, rgba(21, 11, 6, 0.16) 0%, rgba(21, 11, 6, 0.18) 52%, rgba(21, 11, 6, 0.88) 100%);
 }
 .hero-gold-sparks {
   position: absolute;
@@ -511,7 +531,7 @@ img { max-width: 100%; display: block; }
   position: absolute;
   top: 18px;
   left: 18px;
-  z-index: 4;
+  z-index: 6;
   background: rgba(21, 11, 6, 0.84);
   backdrop-filter: blur(8px);
   border: 1px solid rgba(227, 168, 75, 0.55);
@@ -531,7 +551,7 @@ img { max-width: 100%; display: block; }
   left: 16px;
   right: 16px;
   bottom: 16px;
-  z-index: 4;
+  z-index: 6;
   display: flex;
   justify-content: space-between;
   align-items: center;
@@ -554,7 +574,7 @@ img { max-width: 100%; display: block; }
   position: absolute;
   top: 18px;
   right: 18px;
-  z-index: 4;
+  z-index: 6;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -671,7 +691,7 @@ img { max-width: 100%; display: block; }
   min-height: calc(100vh - 80px);
   max-width: 1520px;
   margin: auto;
-  padding: 20px 6.5% 32px;
+  padding: 18px 6.5% 48px;
   display: grid;
   grid-template-columns: 0.92fr 1.08fr;
   gap: clamp(24px, 4.5vw, 60px);
@@ -767,10 +787,12 @@ img { max-width: 100%; display: block; }
   overflow: hidden;
 }
 .pour-bar-fill {
+  width: 100%;
   height: 100%;
   border-radius: 999px;
   background: linear-gradient(90deg, var(--jaggery), var(--gold));
-  transition: width 0.15s linear;
+  transform-origin: left center;
+  will-change: transform;
 }
 .pour-actions {
   margin-top: 18px;
@@ -782,7 +804,7 @@ img { max-width: 100%; display: block; }
 .pour-visual-card {
   position: relative;
   border-radius: 28px;
-  padding: 16px 18px 14px;
+  padding: 16px 18px 16px;
   background: radial-gradient(circle at 50% 48%, rgba(227, 168, 75, 0.18), rgba(19, 10, 5, 0.94) 74%);
   border: 1.5px solid rgba(227, 168, 75, 0.38);
   box-shadow: var(--shadow-lg), inset 0 0 60px rgba(227, 168, 75, 0.08);
@@ -814,13 +836,12 @@ img { max-width: 100%; display: block; }
   align-items: center;
   gap: 9px;
 }
-.pour-ring-svg circle { transition: stroke-dashoffset 0.18s ease-out; }
 
 .pour-cinema-stage {
   position: relative;
   width: 100%;
-  aspect-ratio: 4 / 3.25;
-  max-height: 455px;
+  aspect-ratio: 4 / 3.15;
+  max-height: 435px;
   border-radius: 22px;
   overflow: hidden;
   background: #0d0704;
@@ -834,12 +855,12 @@ img { max-width: 100%; display: block; }
   background: radial-gradient(circle at 50% 55%, rgba(227, 168, 75, 0.36), rgba(198, 124, 40, 0.12) 45%, transparent 72%);
   pointer-events: none;
   mix-blend-mode: screen;
+  will-change: opacity;
 }
 .pour-video-viewport {
   position: absolute;
   inset: 0;
   z-index: 2;
-  transition: transform 0.2s ease-out;
   will-change: transform;
 }
 .pour-video-layer {
@@ -849,8 +870,9 @@ img { max-width: 100%; display: block; }
   height: 100%;
   object-fit: cover;
   opacity: 0;
-  transition: opacity 0.65s ease;
+  transition: opacity 0.85s cubic-bezier(0.22, 1, 0.36, 1);
   filter: contrast(1.06) saturate(1.12) brightness(0.95);
+  will-change: opacity;
 }
 .pour-video-layer.is-visible { opacity: 1; }
 .pour-video-layer.is-warm-graded {

@@ -1,16 +1,15 @@
 import { useEffect, useRef, useState } from 'react'
-import { animate, AnimatePresence, motion, useMotionValue, useMotionValueEvent, useScroll, useSpring } from 'framer-motion'
+import { animate, AnimatePresence, motion, useMotionValue, useMotionValueEvent, useScroll, useSpring, useTransform } from 'framer-motion'
 import { Camera, CheckCircle2, Flame, MessageCircle, RotateCcw, Sparkles, ThermometerSun } from 'lucide-react'
 import { useStore } from '../store'
 import { Eyebrow } from './UI'
-import WebGLSmokeCanvas from './WebGLSmokeCanvas'
+import WebGLSmokeCanvas, { SpiceEmberCanvas } from './WebGLSmokeCanvas'
 
 const POUR_BEATS = [
   {
     id: 0,
     short: '01 · Jaggery Melt',
     progress: 0.14,
-    fillTarget: 32,
     temp: '89°C',
     tag: 'Stage 01 · Purity',
     title: 'Pure Thati Bellam, zero white sugar.',
@@ -24,7 +23,6 @@ const POUR_BEATS = [
     id: 1,
     short: '02 · Golden Pour',
     progress: 0.55,
-    fillTarget: 76,
     temp: '94°C',
     tag: 'Stage 02 · Craft',
     title: 'Calibrated brass-kettle infusion.',
@@ -32,118 +30,42 @@ const POUR_BEATS = [
     proof: 'Zero Chef Dependency · Standardized SOP',
     videoUrl: 'https://assets.mixkit.co/videos/9369/9369-720.mp4',
     posterUrl: 'https://assets.mixkit.co/videos/9369/9369-thumb-720-0.jpg',
-    outletVideoUrl: 'https://cdn.coverr.co/videos/coverr-pouring-chai-tea-into-cups-4442/720p.mp4',
-    outletPosterUrl: 'https://cdn.coverr.co/videos/coverr-pouring-chai-tea-into-cups-4442/thumbnail?width=720',
     caption: 'Precision golden pour with zero flavour drift',
   },
   {
     id: 2,
-    short: '03 · Steam & Repeat',
+    short: '03 · Outlet Serve',
     progress: 0.92,
-    fillTarget: 100,
     temp: '86°C',
     tag: 'Stage 03 · Trust',
     title: 'Aromatic finish customers return for.',
     desc: 'Velvety froth and hot spice steam turn morning walkers and office commuters into twice-a-day regulars — driving reliable daily cup volume.',
     proof: 'Built for High Daily Repeat Footfall',
-    videoUrl: 'https://assets.mixkit.co/videos/45086/45086-720.mp4',
-    posterUrl: 'https://assets.mixkit.co/videos/45086/45086-thumb-720-0.jpg',
-    caption: 'Rich aromatic steam baked into every serve',
+    videoUrl: 'https://cdn.coverr.co/videos/coverr-pouring-chai-tea-into-cups-4442/720p.mp4',
+    posterUrl: 'https://cdn.coverr.co/videos/coverr-pouring-chai-tea-into-cups-4442/thumbnail?width=720',
+    studioFallbackUrl: 'https://assets.mixkit.co/videos/9369/9369-720.mp4',
+    studioFallbackPoster: 'https://assets.mixkit.co/videos/9369/9369-thumb-720-0.jpg',
+    caption: 'Authentic outlet chai served steaming hot',
   },
 ]
 
 const clamp01 = (v) => Math.max(0, Math.min(1, v))
-
-function SpiceEmberCanvas({ scrollBoostRef }) {
-  const canvasRef = useRef(null)
-
-  useEffect(() => {
-    const canvas = canvasRef.current
-    if (!canvas) return undefined
-    const ctx = canvas.getContext('2d')
-    if (!ctx) return undefined
-
-    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
-    const embers = Array.from({ length: 24 }, (_, i) => ({
-      x: Math.random(),
-      y: Math.random(),
-      r: 0.9 + (i % 4) * 0.65,
-      speedY: 0.0007 + (i % 5) * 0.00028,
-      drift: 0.00035 * (i % 2 === 0 ? 1 : -1),
-      phase: i * 0.7,
-      alpha: 0.25 + (i % 3) * 0.2,
-    }))
-
-    const resize = () => {
-      const parent = canvas.parentElement
-      if (!parent) return
-      canvas.width = parent.clientWidth || 440
-      canvas.height = parent.clientHeight || 400
-    }
-    resize()
-    const ro = new ResizeObserver(resize)
-    if (canvas.parentElement) ro.observe(canvas.parentElement)
-
-    let raf = 0
-    let t = 0
-    const render = () => {
-      const w = canvas.width
-      const h = canvas.height
-      ctx.clearRect(0, 0, w, h)
-      t += 0.02
-      const boost = Math.abs(scrollBoostRef?.current || 0)
-
-      for (const e of embers) {
-        if (!reducedMotion) {
-          e.y -= e.speedY * (1 + boost * 2.2)
-          e.x += Math.sin(t + e.phase) * 0.00045 + e.drift * (1 + boost)
-          if (e.y < -0.05) {
-            e.y = 1.04
-            e.x = 0.1 + Math.random() * 0.8
-          }
-          if (e.x < 0 || e.x > 1) e.x = 0.5
-        }
-        const px = e.x * w
-        const py = e.y * h
-        const glow = ctx.createRadialGradient(px, py, 0, px, py, e.r * 4.5)
-        glow.addColorStop(0, `rgba(255, 234, 184, ${e.alpha})`)
-        glow.addColorStop(0.5, `rgba(227, 168, 75, ${(e.alpha * 0.4).toFixed(2)})`)
-        glow.addColorStop(1, 'rgba(227, 168, 75, 0)')
-        ctx.fillStyle = glow
-        ctx.beginPath()
-        ctx.arc(px, py, e.r * 4.5, 0, Math.PI * 2)
-        ctx.fill()
-      }
-
-      if (!reducedMotion) {
-        raf = requestAnimationFrame(render)
-      }
-    }
-
-    render()
-    return () => {
-      cancelAnimationFrame(raf)
-      ro.disconnect()
-    }
-  }, [scrollBoostRef])
-
-  return <canvas ref={canvasRef} className="pour-ember-canvas" aria-hidden="true" />
-}
+const RING_RADIUS = 14
+const RING_CIRCUMFERENCE = 2 * Math.PI * RING_RADIUS
 
 export default function TeaPourShowcase() {
   const containerRef = useRef(null)
   const videoRefs = useRef([])
+  const ringCircleRef = useRef(null)
+  const pctLabelRef = useRef(null)
   const scrollBoostRef = useRef(0)
+  const smokeIntensityRef = useRef(0.55)
   const lastProgressRef = useRef(0)
   const { whatsappUrl } = useStore()
 
-  const [fillPct, setFillPct] = useState(14)
   const [activeBeat, setActiveBeat] = useState(0)
-  const [outletMode, setOutletMode] = useState(false)
+  const [outletCam, setOutletCam] = useState(false)
   const [isManualMode, setIsManualMode] = useState(false)
-  const [glowStrength, setGlowStrength] = useState(0.55)
-  const [smokeStrength, setSmokeStrength] = useState(0.55)
-  const [cameraScale, setCameraScale] = useState(1.02)
   const manualAnimRef = useRef(null)
 
   const { scrollYProgress } = useScroll({
@@ -153,10 +75,15 @@ export default function TeaPourShowcase() {
 
   const combinedProgress = useMotionValue(0)
   const smoothProgress = useSpring(combinedProgress, {
-    stiffness: 110,
+    stiffness: 95,
     damping: 22,
     restDelta: 0.001,
   })
+
+  // Pure GPU-compositor transforms — zero React re-renders per scroll frame
+  const cameraScale = useTransform(smoothProgress, [0, 1], [1.01, 1.075])
+  const glowOpacity = useTransform(smoothProgress, [0, 0.5, 1], [0.42, 0.88, 0.62])
+  const progressBarScaleX = useTransform(smoothProgress, [0, 1], [0.08, 1])
 
   useMotionValueEvent(scrollYProgress, 'change', (latest) => {
     if (!isManualMode) {
@@ -166,22 +93,27 @@ export default function TeaPourShowcase() {
 
   useMotionValueEvent(smoothProgress, 'change', (latest) => {
     const p = clamp01(latest)
-    const delta = (p - lastProgressRef.current) * 45
+    const delta = (p - lastProgressRef.current) * 42
     lastProgressRef.current = p
-    scrollBoostRef.current = Math.max(-1.6, Math.min(1.6, delta))
+    scrollBoostRef.current = Math.max(-1.4, Math.min(1.4, delta))
+    smokeIntensityRef.current = 0.45 + p * 0.72
 
     const pct = Math.round(12 + p * 88)
-    setFillPct(pct)
-    setGlowStrength(0.42 + Math.sin(p * Math.PI) * 0.45 + p * 0.2)
-    setSmokeStrength(0.4 + p * 0.8)
-    setCameraScale(1.02 + p * 0.07)
+    if (pctLabelRef.current) {
+      pctLabelRef.current.textContent = `${pct}% BREWED`
+    }
+    if (ringCircleRef.current) {
+      ringCircleRef.current.setAttribute(
+        'stroke-dashoffset',
+        (RING_CIRCUMFERENCE * (1 - pct / 100)).toFixed(2)
+      )
+    }
 
-    if (p < 0.34) setActiveBeat(0)
-    else if (p < 0.72) setActiveBeat(1)
-    else setActiveBeat(2)
+    const nextBeat = p < 0.34 ? 0 : p < 0.72 ? 1 : 2
+    setActiveBeat((prev) => (prev === nextBeat ? prev : nextBeat))
   })
 
-  // Decay scroll velocity wind smoothly when scrolling stops
+  // Smoothly decay scroll velocity wind when scrolling pauses
   useEffect(() => {
     let raf = 0
     const decay = () => {
@@ -192,52 +124,52 @@ export default function TeaPourShowcase() {
     return () => cancelAnimationFrame(raf)
   }, [])
 
-  // Restart the newly active video cleanly from frame 0 so the pour opens smoothly
+  // Ensure whichever clip is currently visible is playing smoothly without resetting mid-scroll
   useEffect(() => {
-    const activeVideo = videoRefs.current[activeBeat]
-    if (activeVideo) {
-      try {
-        activeVideo.currentTime = 0
-        const p = activeVideo.play()
-        if (p && typeof p.catch === 'function') p.catch(() => {})
-      } catch {
-        // Ignore browser autoplay restrictions if any
-      }
+    const idx = outletCam ? 2 : activeBeat
+    const vid = videoRefs.current[idx]
+    if (vid && vid.paused) {
+      const p = vid.play()
+      if (p && typeof p.catch === 'function') p.catch(() => {})
     }
-  }, [activeBeat, outletMode])
+  }, [activeBeat, outletCam])
 
-  const animateToProgress = (targetProgress, duration = 1.05) => {
+  const animateToProgress = (targetProgress, duration = 1.0) => {
     manualAnimRef.current?.stop()
     setIsManualMode(true)
     manualAnimRef.current = animate(combinedProgress, targetProgress, {
       duration,
       ease: [0.22, 1, 0.36, 1],
       onComplete: () => {
-        window.setTimeout(() => setIsManualMode(false), 1800)
+        window.setTimeout(() => setIsManualMode(false), 1600)
       },
     })
   }
 
   const triggerReplayPour = () => {
     manualAnimRef.current?.stop()
+    setOutletCam(false)
     setIsManualMode(true)
     combinedProgress.set(0)
     const firstVid = videoRefs.current[0]
     if (firstVid) {
-      firstVid.currentTime = 0
+      try {
+        firstVid.currentTime = 0
+      } catch {
+        // Ignore seek error if metadata not ready
+      }
     }
     manualAnimRef.current = animate(combinedProgress, 0.94, {
-      duration: 3.6,
+      duration: 3.4,
       ease: [0.22, 1, 0.36, 1],
       onComplete: () => {
-        window.setTimeout(() => setIsManualMode(false), 1800)
+        window.setTimeout(() => setIsManualMode(false), 1600)
       },
     })
   }
 
-  const currentBeat = POUR_BEATS[activeBeat]
-  const ringCircumference = 2 * Math.PI * 14
-  const ringOffset = ringCircumference * (1 - fillPct / 100)
+  const displayedIndex = outletCam ? 2 : activeBeat
+  const currentBeat = POUR_BEATS[displayedIndex]
 
   return (
     <section ref={containerRef} className="pour-section" aria-label="Scroll tea pouring craft cinema experience">
@@ -257,9 +189,12 @@ export default function TeaPourShowcase() {
                 key={beat.id}
                 type="button"
                 role="tab"
-                aria-selected={activeBeat === idx}
-                className={`pour-tab ${activeBeat === idx ? 'is-active' : ''}`}
-                onClick={() => animateToProgress(beat.progress)}
+                aria-selected={displayedIndex === idx}
+                className={`pour-tab ${displayedIndex === idx ? 'is-active' : ''}`}
+                onClick={() => {
+                  setOutletCam(false)
+                  animateToProgress(beat.progress)
+                }}
               >
                 {beat.short}
               </button>
@@ -270,10 +205,10 @@ export default function TeaPourShowcase() {
             <AnimatePresence mode="wait">
               <motion.div
                 key={currentBeat.id}
-                initial={{ opacity: 0, y: 10 }}
+                initial={{ opacity: 0, y: 8 }}
                 animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0, y: -8 }}
-                transition={{ duration: 0.25, ease: 'easeOut' }}
+                exit={{ opacity: 0, y: -6 }}
+                transition={{ duration: 0.22, ease: 'easeOut' }}
               >
                 <div className="pour-spotlight-tag">{currentBeat.tag}</div>
                 <h3>{currentBeat.title}</h3>
@@ -286,7 +221,7 @@ export default function TeaPourShowcase() {
             </AnimatePresence>
 
             <div className="pour-bar-track" aria-hidden="true">
-              <div className="pour-bar-fill" style={{ width: `${Math.max(8, fillPct)}%` }} />
+              <motion.div className="pour-bar-fill" style={{ scaleX: progressBarScaleX }} />
             </div>
           </div>
 
@@ -317,7 +252,7 @@ export default function TeaPourShowcase() {
             <span className="pour-live-pill">
               <motion.span
                 style={{ display: 'inline-flex' }}
-                animate={{ scale: [1, 1.22, 1], opacity: [0.85, 1, 0.85] }}
+                animate={{ scale: [1, 1.2, 1], opacity: [0.85, 1, 0.85] }}
                 transition={{ duration: 1.8, repeat: Infinity, ease: 'easeInOut' }}
               >
                 <Flame size={13} color="#E3A84B" />
@@ -326,78 +261,67 @@ export default function TeaPourShowcase() {
             </span>
 
             <span className="pour-ring-readout">
-              <svg className="pour-ring-svg" width="34" height="34" viewBox="0 0 34 34" aria-hidden="true">
-                <circle cx="17" cy="17" r="14" stroke="rgba(227,168,75,0.22)" strokeWidth="2.5" fill="none" />
+              <svg className="pour-ring-svg" width="32" height="32" viewBox="0 0 34 34" aria-hidden="true">
+                <circle cx="17" cy="17" r={RING_RADIUS} stroke="rgba(227,168,75,0.22)" strokeWidth="2.5" fill="none" />
                 <circle
+                  ref={ringCircleRef}
                   cx="17"
                   cy="17"
-                  r="14"
+                  r={RING_RADIUS}
                   stroke="#E3A84B"
                   strokeWidth="2.5"
                   fill="none"
                   strokeLinecap="round"
-                  strokeDasharray={ringCircumference}
-                  strokeDashoffset={ringOffset}
+                  strokeDasharray={RING_CIRCUMFERENCE}
+                  strokeDashoffset={RING_CIRCUMFERENCE * 0.86}
                   transform="rotate(-90 17 17)"
                 />
               </svg>
-              <strong>{fillPct}% Brewed</strong>
+              <strong ref={pctLabelRef}>14% BREWED</strong>
             </span>
           </div>
 
           <div className="pour-cinema-stage">
-            {/* Ambient warm radial light modulated by scroll */}
-            <div
+            <motion.div
               className="pour-amber-glow"
-              style={{ opacity: glowStrength }}
+              style={{ opacity: glowOpacity }}
               aria-hidden="true"
             />
 
-            {/* Synchronized Real HD Video Layers */}
-            <div
+            {/* Persistent mounted videos — instant zero-flicker GPU opacity dissolve */}
+            <motion.div
               className="pour-video-viewport"
-              style={{ transform: `scale(${cameraScale.toFixed(3)})` }}
+              style={{ scale: cameraScale }}
             >
-              {POUR_BEATS.map((beat, idx) => {
-                const useOutlet = idx === 1 && outletMode && beat.outletVideoUrl
-                const videoSrc = useOutlet ? beat.outletVideoUrl : beat.videoUrl
-                const posterSrc = useOutlet ? beat.outletPosterUrl : beat.posterUrl
-                const isActive = activeBeat === idx
+              {POUR_BEATS.map((beat, idx) => (
+                <video
+                  key={beat.id}
+                  ref={(el) => {
+                    videoRefs.current[idx] = el
+                  }}
+                  className={`pour-video-layer ${displayedIndex === idx ? 'is-visible' : ''} ${
+                    idx === 2 ? 'is-warm-graded' : ''
+                  }`}
+                  src={beat.videoUrl}
+                  poster={beat.posterUrl}
+                  autoPlay
+                  loop
+                  muted
+                  playsInline
+                  preload="auto"
+                  aria-label={beat.caption}
+                />
+              ))}
+            </motion.div>
 
-                return (
-                  <video
-                    key={`${beat.id}-${useOutlet ? 'outlet' : 'studio'}`}
-                    ref={(el) => {
-                      videoRefs.current[idx] = el
-                    }}
-                    className={`pour-video-layer ${isActive ? 'is-visible' : ''} ${useOutlet ? 'is-warm-graded' : ''}`}
-                    src={videoSrc}
-                    poster={posterSrc}
-                    autoPlay
-                    loop
-                    muted
-                    playsInline
-                    preload="auto"
-                    aria-label={beat.caption}
-                  />
-                )
-              })}
-            </div>
-
-            {/* Organic radial vignette dissolving video borders seamlessly into dark roast card */}
             <div className="pour-vignette-mask" aria-hidden="true" />
-
-            {/* Floating golden spice & palm jaggery embers */}
-            <SpiceEmberCanvas scrollBoostRef={scrollBoostRef} />
-
-            {/* Real-time GPU WebGL Volumetric Perlin FBM Smoke rising over glass */}
+            <SpiceEmberCanvas scrollBoostRef={scrollBoostRef} count={18} />
             <WebGLSmokeCanvas
               className="pour-webgl-smoke"
-              intensity={smokeStrength}
+              intensityRef={smokeIntensityRef}
               scrollBoostRef={scrollBoostRef}
             />
 
-            {/* Interactive Cinema HUD Bar */}
             <div className="pour-hud-bottom">
               <div className="pour-hud-caption">
                 <ThermometerSun size={14} color="#E3A84B" />
@@ -406,22 +330,19 @@ export default function TeaPourShowcase() {
 
               <button
                 type="button"
-                className={`pour-cam-switch ${outletMode ? 'is-outlet' : ''}`}
-                onClick={() => {
-                  setOutletMode((prev) => !prev)
-                  if (activeBeat !== 1) animateToProgress(0.55, 0.7)
-                }}
-                title="Switch between Studio Slow-Mo Pour and Real Indian Outlet Chai Pour"
+                className={`pour-cam-switch ${outletCam ? 'is-outlet' : ''}`}
+                onClick={() => setOutletCam((prev) => !prev)}
+                title="Switch between Studio Pour and Real Indian Outlet Chai Pour"
               >
                 <Camera size={13} />
-                <span>{outletMode ? 'Outlet Chai Cam' : 'Switch to Outlet Pour'}</span>
+                <span>{outletCam ? 'Back to Stage' : 'Outlet Chai Cam'}</span>
               </button>
             </div>
           </div>
 
           <div className="pour-hint">
             <Sparkles size={13} color="#E3A84B" />
-            <span>Scroll through the 3 brew chapters or switch cameras to see authentic chai pouring</span>
+            <span>Scroll steadily or tap any stage to watch the live pour</span>
           </div>
         </div>
       </div>
